@@ -1,0 +1,99 @@
+---
+// Client-side Mermaid renderer for ```mermaid code blocks in posts.
+// Shiki emits them as <pre data-language="mermaid">; this script swaps
+// each block for a rendered SVG, re-rendering on theme change and
+// client-side navigation. Mermaid is dynamically imported so pages
+// without diagrams never pay the bundle cost.
+---
+
+<script>
+  const SOURCE_SELECTOR = 'pre[data-language="mermaid"]';
+  const HOLDER_CLASS = "mermaid-holder";
+
+  function prepareHolders() {
+    document.querySelectorAll(SOURCE_SELECTOR).forEach(pre => {
+      const holder = document.createElement("div");
+      holder.className = HOLDER_CLASS;
+      holder.dataset.source = pre.textContent ?? "";
+      pre.replaceWith(holder);
+    });
+  }
+
+  let rendering = false;
+  let pending = false;
+
+  async function renderDiagrams() {
+    if (rendering) {
+      pending = true;
+      return;
+    }
+    const holders = document.querySelectorAll<HTMLElement>(`.${HOLDER_CLASS}`);
+    if (holders.length === 0) return;
+
+    rendering = true;
+    try {
+      const { default: mermaid } = await import("mermaid");
+      const dark = document.documentElement.classList.contains("dark");
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: dark ? "dark" : "default",
+        securityLevel: "strict",
+      });
+
+      holders.forEach(holder => {
+        const target = document.createElement("pre");
+        target.className = "mermaid";
+        target.textContent = holder.dataset.source ?? "";
+        holder.replaceChildren(target);
+      });
+
+      await mermaid.run({ querySelector: `.${HOLDER_CLASS} .mermaid` });
+    } catch (error) {
+      console.error(
+        "Mermaid rendering failed:",
+        error instanceof Error ? error.message : error
+      );
+    } finally {
+      rendering = false;
+      if (pending) {
+        pending = false;
+        renderDiagrams();
+      }
+    }
+  }
+
+  function init() {
+    prepareHolders();
+    renderDiagrams();
+  }
+
+  init();
+  document.addEventListener("astro:after-swap", init);
+
+  // Re-render when the theme toggles (class / data-theme on <html>).
+  new MutationObserver(() => renderDiagrams()).observe(
+    document.documentElement,
+    { attributes: true, attributeFilter: ["class", "data-theme"] }
+  );
+</script>
+
+<style is:global>
+  .mermaid-holder {
+    display: flex;
+    justify-content: center;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+  }
+
+  .mermaid-holder .mermaid {
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    text-align: center;
+  }
+
+  .mermaid-holder svg {
+    max-width: 100%;
+    height: auto;
+  }
+</style>
