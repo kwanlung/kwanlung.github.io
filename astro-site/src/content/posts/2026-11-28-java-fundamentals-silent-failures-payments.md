@@ -16,8 +16,6 @@ translationKey: java-fundamentals-silent-failures-payments
 > **Who this is for**: Java engineers who build business systems — especially the kind that touch money: payments, ledgers, reconciliation.
 >
 > **What you'll get**: recognize four classes of bugs that "don't raise their hand," and know the fix for each.
->
-> **Reading time**: ~12 minutes.
 
 The day an extra charge showed up in the reconciliation report, there was no exception in the logs. Monitoring all green, alerts silent, every line of code looking perfectly innocent. The system believed everything was fine — that was exactly the problem.
 

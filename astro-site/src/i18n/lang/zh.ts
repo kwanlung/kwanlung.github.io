@@ -21,6 +21,7 @@ export default {
     editPage: "编辑此页",
     previousPost: "上一篇",
     nextPost: "下一篇",
+    readingTime: "阅读时长约 {{minutes}} 分钟",
   },
   pagination: {
     prev: "上一页",

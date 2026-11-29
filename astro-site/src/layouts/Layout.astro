@@ -2,8 +2,10 @@
 import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 import { getRelativeLocaleUrl } from "astro:i18n";
+import { getCollection } from "astro:content";
 import { resolveDefaultOgImagePath } from "@/utils/resolveDefaultOgImagePath";
-import { getAssetPath } from "@/utils/withBase";
+import { getAssetPath, stripBase, stripLocale } from "@/utils/withBase";
+import { resolveLocalePath } from "@/utils/resolveLocalePath";
 import config from "@/config";
 import "@/styles/global.css";
 
@@ -28,6 +30,27 @@ const rssHref = getRelativeLocaleUrl(
   Astro.currentLocale ?? config.site.lang,
   "rss.xml"
 ).replace(/\/$/, "");
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const currentPath = stripLocale(
+  stripBase(Astro.url.pathname).replace(/\/+$/, ""),
+  locale
+);
+// Post detail pages emit their own alternates (paired translations) through
+// PostLayout's head slot; every other page gets locale mirrors here.
+const isPostDetail = /^\/posts\/(?!\d+$)[^/]+$/.test(currentPath);
+const alternates: { hreflang: string; href: string }[] = [];
+if (!isPostDetail) {
+  const posts = await getCollection("posts", ({ data }) => !data.draft);
+  for (const l of ["en", "zh"]) {
+    const href = resolveLocalePath(posts, currentPath, locale, l);
+    if (href) {
+      alternates.push({ hreflang: l, href: new URL(href, Astro.site).href });
+    }
+  }
+  const en = alternates.find(a => a.hreflang === "en");
+  if (en) alternates.push({ hreflang: "x-default", href: en.href });
+}
 ---
 
 <!doctype html>
@@ -39,9 +62,24 @@ const rssHref = getRelativeLocaleUrl(
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href={getAssetPath("favicon.svg")} />
-    <link rel="icon" href={getAssetPath("favicon.ico")} />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="64x64"
+      href={getAssetPath("favicon.png")}
+    />
+    <link rel="icon" href={getAssetPath("favicon.ico")} sizes="32x32" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href={getAssetPath("apple-touch-icon.png")}
+    />
     <link rel="canonical" href={canonicalURL} />
+    {
+      alternates.map(a => (
+        <link rel="alternate" hreflang={a.hreflang} href={a.href} />
+      ))
+    }
     <meta name="generator" content={Astro.generator} />
 
     <!-- Font -->
