@@ -15,8 +15,6 @@ translationKey: after-you-tap-pay
 > **Who this is for**: engineers who want to understand the payments industry, and anyone about to follow this series.
 >
 > **What you'll get**: the difference between acquiring and payment; why "Payment successful" is a promise, not a receipt; the full journey of a cross-border payment from authorization to settlement; and why this series starts with Java fundamentals.
->
-> **Reading time**: ~16 minutes.
 
 You tap "Pay" at checkout. The page spins for a moment, then shows "Payment successful." The whole thing takes under two seconds.
 
