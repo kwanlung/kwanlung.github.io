@@ -14,7 +14,10 @@
     document.querySelectorAll(SOURCE_SELECTOR).forEach(pre => {
       const holder = document.createElement("div");
       holder.className = HOLDER_CLASS;
-      holder.dataset.source = pre.textContent ?? "";
+      // Read from <code>: runtime copy-button scripts append a "Copy"
+      // label inside <pre>, which would corrupt the diagram source.
+      const code = pre.querySelector("code");
+      holder.dataset.source = (code ?? pre).textContent ?? "";
       pre.replaceWith(holder);
     });
   }
@@ -38,16 +41,47 @@
         startOnLoad: false,
         theme: dark ? "dark" : "default",
         securityLevel: "strict",
+        themeVariables: { fontSize: "16px" },
+        flowchart: {
+          useMaxWidth: true,
+          padding: 10,
+          nodeSpacing: 35,
+          rankSpacing: 45,
+        },
+        sequence: {
+          useMaxWidth: true,
+          actorMargin: 40,
+          width: 150,
+          height: 46,
+          boxMargin: 10,
+          noteMargin: 10,
+          messageMargin: 36,
+        },
       });
 
-      holders.forEach(holder => {
-        const target = document.createElement("pre");
-        target.className = "mermaid";
-        target.textContent = holder.dataset.source ?? "";
-        holder.replaceChildren(target);
-      });
-
-      await mermaid.run({ querySelector: `.${HOLDER_CLASS} .mermaid` });
+      // render() per diagram (run()'s batch path mis-parses reused node ids
+      // under this theme/config combo); sequential awaits keep ids unique.
+      let index = 0;
+      for (const holder of holders) {
+        const source = holder.dataset.source ?? "";
+        const { svg } = await mermaid.render(
+          `mmd-${Date.now()}-${index++}`,
+          source
+        );
+        holder.innerHTML = svg;
+        // Upscale narrow diagrams for readability, but cap at 1.25x so
+        // they don't balloon; wide ones still shrink to the column.
+        const el = holder.querySelector("svg");
+        if (el) {
+          const natural = parseFloat(el.style.maxWidth || "") ||
+            parseFloat(el.getAttribute("viewBox")?.split(" ")[2] ?? "0");
+          if (natural > 0) {
+            el.style.width = `min(100%, ${Math.round(natural * 1.25)}px)`;
+          }
+          el.style.maxWidth = "100%";
+          el.style.height = "auto";
+        }
+      }
     } catch (error) {
       console.error(
         "Mermaid rendering failed:",
@@ -81,19 +115,15 @@
   .mermaid-holder {
     display: flex;
     justify-content: center;
-    margin: 1.5rem 0;
+    width: 100%;
+    margin: 1.75rem 0;
     overflow-x: auto;
   }
 
-  .mermaid-holder .mermaid {
-    background: transparent;
-    padding: 0;
-    margin: 0;
-    text-align: center;
-  }
-
   .mermaid-holder svg {
-    max-width: 100%;
-    height: auto;
+    display: block;
+    margin: 0 auto;
+    max-width: 100% !important;
+    height: auto !important;
   }
 </style>
