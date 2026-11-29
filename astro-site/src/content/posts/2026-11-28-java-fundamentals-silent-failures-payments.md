@@ -14,7 +14,9 @@ translationKey: java-fundamentals-silent-failures-payments
 ---
 
 > **Who this is for**: Java engineers who build business systems — especially the kind that touch money: payments, ledgers, reconciliation.
+>
 > **What you'll get**: recognize four classes of bugs that "don't raise their hand," and know the fix for each.
+>
 > **Reading time**: ~12 minutes.
 
 The day an extra charge showed up in the reconciliation report, there was no exception in the logs. Monitoring all green, alerts silent, every line of code looking perfectly innocent. The system believed everything was fine — that was exactly the problem.
@@ -68,7 +70,7 @@ This harmless-looking class hides three failure modes.
 **First: overriding equals without hashCode.** The contract in the `Object` Javadoc is one-directional: equal objects must have equal hash codes, but not vice versa. Break it, and two logically equal keys land in different buckets — `map.get(new IdempotencyKey(...))` returns null even though the entry exists:
 
 ```mermaid
-flowchart LR
+flowchart TD
     K1["key A: equals=true"] --> H1["hashCode: 1234"]
     K2["key B: equals=true"] --> H2["hashCode: 9876 (not overridden, identity hash)"]
     H1 --> B1["bucket #1234: first charge result"]
@@ -148,7 +150,7 @@ Now a real-world incident. A ledger map holds a `Money` object per payment; an a
 The cause: the snapshot holds **references**, not copies. Ledger and snapshot point at the same mutable `Money`; a charge initiated through any alias rewrites "history" at the same time:
 
 ```mermaid
-flowchart LR
+flowchart TD
     L["ledger map"] --> M["same mutable Money instance<br/>amount = 100"]
     S["audit 'snapshot'"] --> M
     D["somewhere calls money.minus(30)"] --> M
@@ -178,7 +180,7 @@ But a timeout only means **you didn't receive an answer** — not **the downstre
 The correct mapping is UNKNOWN; the correct action is query/retry with the same idempotency key until the result is definitive:
 
 ```mermaid
-flowchart LR
+flowchart TD
     T["gateway timeout"] --> U["result: UNKNOWN"]
     U --> Q["query/retry with same idempotency key"]
     Q --> S["definitive SUCCESS"]

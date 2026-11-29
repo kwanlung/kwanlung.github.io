@@ -14,7 +14,9 @@ translationKey: java-fundamentals-silent-failures-payments
 ---
 
 > **写给谁**：写业务系统的 Java 工程师，尤其是碰钱的那种——支付、账务、对账。
+>
 > **读完你能**：认出四类"不举手"的 bug，并知道每一类的修复手法。
+>
 > **阅读时长**：约 12 分钟。
 
 对账表上多出一笔扣款的那天，日志里没有任何异常。监控全绿，告警沉默，代码里每一行看起来都人畜无害。系统认为一切正常——这正是问题所在。
@@ -68,7 +70,7 @@ public final class IdempotencyKey {
 **第一种：只重写 equals，不重写 hashCode。** `Object` Javadoc 的契约是单向的：相等对象必须有相等的 hash 码，反之不要求。破坏它，两个逻辑相等的键落进不同的桶——`map.get(new IdempotencyKey(...))` 在 entry 明明存在时返回 null：
 
 ```mermaid
-flowchart LR
+flowchart TD
     K1["key A: equals=true"] --> H1["hashCode: 1234"]
     K2["key B: equals=true"] --> H2["hashCode: 9876（未重写，身份哈希）"]
     H1 --> B1["桶 #1234: 首次扣款结果"]
@@ -148,7 +150,7 @@ sequenceDiagram
 原因：快照持有的是**引用**，不是副本。账本和快照指向同一个可变 `Money`，任何别名发起的扣款都在同时改写"历史"：
 
 ```mermaid
-flowchart LR
+flowchart TD
     L["账本 map"] --> M["同一个可变 Money 实例<br/>amount = 100"]
     S["审计'快照'"] --> M
     D["某处调用 money.minus(30)"] --> M
@@ -178,7 +180,7 @@ flowchart LR
 正确映射是 UNKNOWN，正确动作是带同一幂等键查询/重试，直到结果确定：
 
 ```mermaid
-flowchart LR
+flowchart TD
     T["网关超时"] --> U["结果: UNKNOWN"]
     U --> Q["同幂等键查询/重试"]
     Q --> S["确定 SUCCESS"]
