@@ -76,7 +76,12 @@ Each party has a job: the **issuer** stands behind the user — it owns the acco
 <SceneRelay
   caption="The four-party model as a relay race: the payment message passes between cardholder, merchant, issuer and acquirer, while the card scheme referees with the rulebook"
   replayLabel="Replay"
-  labels={{ shopper: "Cardholder", merchant: "Merchant", acquirer: "Acquirer", issuer: "Issuer", scheme: "Card scheme" }}
+  labels={{
+    shopper: "Cardholder", merchant: "Merchant", acquirer: "Acquirer", issuer: "Issuer", scheme: "Card scheme",
+    shopperSub: "the money side", merchantSub: "the goods side", acquirerSub: "collects for the merchant",
+    issuerSub: "approves or declines", schemeSub: "rules + routing",
+    amount: "SGD 100", approved: "approved · hold set",
+  }}
 />
 
 Keep this division in mind; every concept that follows hangs off it.
@@ -92,6 +97,15 @@ Answer: **nowhere yet.** What completed in those two seconds was an *authorizati
 <SceneTapPay
   caption="The instant of tapping Pay: above the line, light trails of information race toward the banks; below it, the vault and coins stay perfectly still — information flow first, money flow later"
   replayLabel="Replay"
+  labels={{
+    pay: "Pay", order: "Sneakers · size 42",
+    st1: "Merchant", st2: "Acquirer", st3: "Card scheme", st4: "Issuer",
+    note1: "order msg", note2: "forwards", note3: "routes", note4: "holds 100",
+    approved: "approved ✓", success: "Payment successful",
+    infoFlow: "INFORMATION FLOW · milliseconds",
+    moneyFlow: "MONEY FLOW · days",
+    moved: "money moved: 0",
+  }}
 />
 
 ```mermaid
@@ -140,6 +154,13 @@ Section 3 showed that the two are separated in time. But separation doesn't mean
 <SceneLedgers
   caption="Double-entry as a balance scale: debit on the left pan, credit on the right, every entry mirrored by an equal one; the vault below stays still while the books record everything"
   replayLabel="Replay"
+  labels={{
+    bookL: "debit book (out)", bookR: "credit book (in)",
+    r1l: "user balance", r2l: "transit account", r3l: "pending settlement",
+    r1r: "transit account", r2r: "pending settlement", r3r: "merchant balance",
+    sum: "Σ −300.00 = Σ +300.00",
+    matched: "reconciled · 0 diffs",
+  }}
 />
 
 **Second: reconciliation.** Every day, our books are compared line by line against the banks' and channels' books: information flow against money flow, internal ledger against external ledger, cross-checked in four directions. Reconciliation is the **last line of defense** of the whole pipeline — every silent error upstream, however deeply hidden, eventually surfaces here. That's why I said in section 1 that every step of every cent must leave a trace: without traces, there is nothing to reconcile.
@@ -162,6 +183,12 @@ This money passes **four currency checkpoints**:
 <SceneJourney
   caption="One coin's cross-border journey: leaving Europe, passing two exchange booths and stamped ledger checkpoints, its tint shifting with each currency, finally arriving in Southeast Asia"
   replayLabel="Replay"
+  labels={{
+    cp1: "buyer pays", cp2: "institutions clear", cp3: "settlement", cp4: "merchant account",
+    locked: "rate locked at auth", arrived: "credited · T+2",
+    rate1: "1 EUR = 1.09 USD", rate2: "1 USD = 1.35 SGD",
+    t0: "authorize + hold", t1: "clearing batch", t2: "settle · credited",
+  }}
 />
 
 The journey goes like this: at authorization the buyer gets a **locked price** — she sees a definite euro amount, and from that moment the FX risk sits on the platform side. After capture, euros enter the acquiring side. Inter-institution clearing runs in US dollars — why the detour? Because many local currencies are restricted from leaving their country (the industry calls them NDF, non-deliverable currencies), so the most liquid currency, USD, serves as the bridge. Before settlement, the funds convert back to Singapore dollars and land in the merchant's account.

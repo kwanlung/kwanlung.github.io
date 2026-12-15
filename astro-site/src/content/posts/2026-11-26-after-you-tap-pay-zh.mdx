@@ -76,7 +76,12 @@ flowchart TD
 <SceneRelay
   caption="四方模式像一场接力赛：支付报文在持卡人、商户、发卡行、收单机构之间传递，卡组织是手持规则册的裁判"
   replayLabel="重播"
-  labels={{ shopper: "持卡人", merchant: "商户", acquirer: "收单机构", issuer: "发卡行", scheme: "卡组织" }}
+  labels={{
+    shopper: "持卡人", merchant: "商户", acquirer: "收单机构", issuer: "发卡行", scheme: "卡组织",
+    shopperSub: "钱在这一侧", merchantSub: "货在这一侧", acquirerSub: "替商户收钱",
+    issuerSub: "批不批由它定", schemeSub: "定规则、管路由",
+    amount: "SGD 100", approved: "已批准 · 额度冻结",
+  }}
 />
 
 记住这个分工，后面所有概念都有了挂靠点。
@@ -92,6 +97,15 @@ flowchart TD
 <SceneTapPay
   caption="按下支付的瞬间：上半幅是飞速奔向银行的信息光轨，下半幅是纹丝不动的金库与硬币——信息流先到，资金流后到"
   replayLabel="重播"
+  labels={{
+    pay: "支付", order: "球鞋 · 42 码",
+    st1: "商户", st2: "收单机构", st3: "卡组织", st4: "发卡行",
+    note1: "下单报文", note2: "转发", note3: "路由", note4: "冻结 100",
+    approved: "批准 ✓", success: "支付成功",
+    infoFlow: "信息流 · 毫秒级",
+    moneyFlow: "资金流 · 以天计",
+    moved: "资金转移：0",
+  }}
 />
 
 ```mermaid
@@ -140,6 +154,13 @@ sequenceDiagram
 <SceneLedgers
   caption="复式记账像一架天平：左盘借方、右盘贷方，每笔分录都有金额相等的镜像；天平下方的金库纹丝不动，账本却已记下一切"
   replayLabel="重播"
+  labels={{
+    bookL: "借方账（流出）", bookR: "贷方账（流入）",
+    r1l: "用户账户", r2l: "过渡户", r3l: "待结算户",
+    r1r: "过渡户", r2r: "待结算户", r3r: "商户余额户",
+    sum: "Σ −300.00 = Σ +300.00",
+    matched: "对账通过 · 0 差异",
+  }}
 />
 
 **第二样：对账（reconciliation）。** 每天拿自己的账和银行、渠道的账逐笔比对：信息流对资金流、内部账对外部账，四个方向交叉核对。对账是整条链路的**最后一道防线**——前面所有静默错误，无论藏得多深，最终都在这里现形。这也是为什么我在第 1 节说"每一分钱的每一步都要留下痕迹"：没有痕迹，对账就无从对起。
@@ -162,6 +183,12 @@ sequenceDiagram
 <SceneJourney
   caption="一枚硬币的跨境旅程：从欧洲出发，途经两个换汇亭与盖章的账本检查站，颜色随币种悄悄变化，最终抵达东南亚"
   replayLabel="重播"
+  labels={{
+    cp1: "买家支付", cp2: "机构清算", cp3: "商户结算", cp4: "商户到账",
+    locked: "授权时刻锁价", arrived: "T+2 已到账",
+    rate1: "1 EUR = 1.09 USD", rate2: "1 USD = 1.35 SGD",
+    t0: "授权 + 冻结", t1: "清算批次", t2: "结算到账",
+  }}
 />
 
 旅程这样走：授权时给买家**锁价**——他看到的是确定的欧元金额，汇率风险从此刻起由平台侧承担；请款后欧元进入收单侧；机构间清算走美元——为什么绕一道？因为很多本地币种受监管限制无法出境（行业里叫 NDF，非交割币种），只能借流动性最强的美元做中转；结算前再换回新元，进商户账户。

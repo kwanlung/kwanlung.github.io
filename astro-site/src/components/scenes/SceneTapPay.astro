@@ -1,131 +1,217 @@
 ---
-// Scene 1: the instant of tapping Pay. Information packets race to the banks
-// above the divider; the vault and coins below stay perfectly still.
+// Scene 1 v2: the instant of tapping Pay. A message chip races through the
+// four parties on the outbound rail (stations light up, mini-notes appear,
+// a live timer ticks), an approved tag rides the return rail, and a toast
+// lands on the phone — while everything below the amber divider stays frozen.
 import AnimatedScene from "./AnimatedScene.astro";
-type Props = { caption: string; replayLabel?: string };
-const { caption, replayLabel } = Astro.props;
+type Props = {
+  caption: string;
+  replayLabel?: string;
+  labels: {
+    pay: string;
+    order: string;
+    infoFlow: string;
+    moneyFlow: string;
+    moved: string;
+    success: string;
+    approved: string;
+    st1: string; st2: string; st3: string; st4: string;
+    note1: string; note2: string; note3: string; note4: string;
+  };
+};
+const { caption, replayLabel, labels } = Astro.props;
 ---
 
 <AnimatedScene caption={caption} replayLabel={replayLabel}>
-  <svg viewBox="0 0 720 400" role="img" aria-label={caption}>
-    <defs>
-      <path id="tp-p1" d="M150 110 C 300 40, 430 40, 560 62" />
-      <path id="tp-p2" d="M150 125 C 320 120, 440 130, 596 140" />
-      <path id="tp-p3" d="M150 140 C 300 210, 430 215, 560 218" />
-    </defs>
+  <svg viewBox="0 0 720 450" role="img" aria-label={caption}>
+    <!-- live timer -->
+    <g font-size="11" text-anchor="middle" fill="var(--ink)">
+      <rect x="136" y="18" width="64" height="24" rx="12" fill="none" stroke="var(--muted)" stroke-width="1.5" />
+      <g class="tp-counter">
+        <text class="tp-c1" x="168" y="34">0 ms</text>
+        <text class="tp-c2" x="168" y="34">450 ms</text>
+        <text class="tp-c3" x="168" y="34">900 ms</text>
+        <text class="tp-c4" x="168" y="34">1.4 s</text>
+        <text class="tp-c5" x="168" y="34">2.0 s</text>
+      </g>
+    </g>
 
-    <!-- phone + tap ripple -->
+    <!-- phone -->
     <g class="tp-phone">
-      <rect x="70" y="70" width="80" height="130" rx="14" fill="none" stroke="var(--ink)" stroke-width="3" />
-      <circle cx="110" cy="130" r="16" fill="#14b8a6" opacity="0.9" />
-      <circle class="tp-ripple" cx="110" cy="130" r="16" fill="none" stroke="#14b8a6" stroke-width="2" />
-      <circle class="tp-ripple tp-ripple-2" cx="110" cy="130" r="16" fill="none" stroke="#14b8a6" stroke-width="2" />
+      <rect x="36" y="60" width="86" height="158" rx="14" fill="none" stroke="var(--ink)" stroke-width="3" />
+      <rect x="44" y="76" width="70" height="96" rx="6" fill="var(--paper)" stroke="var(--muted)" stroke-width="1" />
+      <text x="79" y="98" font-size="11" text-anchor="middle" fill="var(--muted)">{labels.order}</text>
+      <text x="79" y="118" font-size="15" font-weight="700" text-anchor="middle" fill="var(--ink)">SGD 100</text>
+      <rect x="53" y="184" width="52" height="20" rx="10" fill="#14b8a6" />
+      <text x="79" y="198" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">{labels.pay}</text>
+      <circle class="tp-ripple" cx="79" cy="194" r="12" fill="none" stroke="#14b8a6" stroke-width="2" />
+      <circle class="tp-ripple tp-ripple-2" cx="79" cy="194" r="12" fill="none" stroke="#14b8a6" stroke-width="2" />
     </g>
 
-    <!-- message paths -->
-    <g fill="none" stroke="#14b8a6" stroke-width="2" stroke-dasharray="5 7" opacity="0.65">
-      <use href="#tp-p1" class="tp-trail" />
-      <use href="#tp-p2" class="tp-trail tp-trail-2" />
-      <use href="#tp-p3" class="tp-trail tp-trail-3" />
+    <!-- success toast over the phone -->
+    <g class="tp-toast">
+      <rect x="128" y="52" width="128" height="26" rx="13" fill="#3f9d6b" />
+      <path d="M138 65 l4 4 l8 -8" fill="none" stroke="#ffffff" stroke-width="2" />
+      <text x="196" y="69" font-size="11.5" font-weight="700" text-anchor="middle" fill="#ffffff">{labels.success}</text>
     </g>
 
-    <!-- packets -->
-    <circle class="tp-packet tp-packet-1" r="6" fill="#14b8a6" />
-    <circle class="tp-packet tp-packet-2" r="6" fill="#14b8a6" />
-    <circle class="tp-packet tp-packet-3" r="6" fill="#14b8a6" />
+    <!-- outbound rail -->
+    <line x1="122" y1="84" x2="676" y2="84" stroke="#14b8a6" stroke-width="1.5" stroke-dasharray="5 7" opacity="0.5" class="tp-rail-out" />
+    <!-- return rail -->
+    <line x1="122" y1="176" x2="676" y2="176" stroke="#f5a524" stroke-width="1.5" stroke-dasharray="5 7" opacity="0.5" class="tp-rail-back" />
 
-    <!-- banks -->
-    <g stroke="var(--ink)" stroke-width="2.5" fill="var(--paper)">
-      <g class="tp-bank tp-bank-1">
-        <path d="M540 62 l20 -16 l20 16 z" fill="#f5a524" stroke="none" />
-        <rect x="544" y="62" width="32" height="26" />
-        <line x1="552" y1="66" x2="552" y2="84" /><line x1="560" y1="66" x2="560" y2="84" /><line x1="568" y1="66" x2="568" y2="84" />
+    <!-- stations -->
+    <g font-size="12.5" text-anchor="middle">
+      <g class="tp-st tp-st-1">
+        <rect x="154" y="98" width="112" height="46" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" />
+        <rect class="tp-lit" x="154" y="98" width="112" height="46" rx="10" fill="#14b8a6" opacity="0.16" />
+        <text x="210" y="126" fill="var(--ink)">{labels.st1}</text>
+        <text class="tp-note tp-note-1" x="210" y="162" font-size="10.5" fill="var(--muted)">{labels.note1}</text>
       </g>
-      <g class="tp-bank tp-bank-2">
-        <path d="M576 140 l20 -16 l20 16 z" fill="#f5a524" stroke="none" />
-        <rect x="580" y="140" width="32" height="26" />
-        <line x1="588" y1="144" x2="588" y2="162" /><line x1="596" y1="144" x2="596" y2="162" /><line x1="604" y1="144" x2="604" y2="162" />
+      <g class="tp-st tp-st-2">
+        <rect x="302" y="98" width="112" height="46" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" />
+        <rect class="tp-lit" x="302" y="98" width="112" height="46" rx="10" fill="#14b8a6" opacity="0.16" />
+        <text x="358" y="126" fill="var(--ink)">{labels.st2}</text>
+        <text class="tp-note tp-note-2" x="358" y="162" font-size="10.5" fill="var(--muted)">{labels.note2}</text>
       </g>
-      <g class="tp-bank tp-bank-3">
-        <path d="M540 218 l20 -16 l20 16 z" fill="#f5a524" stroke="none" />
-        <rect x="544" y="218" width="32" height="26" />
-        <line x1="552" y1="222" x2="552" y2="240" /><line x1="560" y1="222" x2="560" y2="240" /><line x1="568" y1="222" x2="568" y2="240" />
+      <g class="tp-st tp-st-3">
+        <rect x="450" y="98" width="112" height="46" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" />
+        <rect class="tp-lit" x="450" y="98" width="112" height="46" rx="10" fill="#14b8a6" opacity="0.16" />
+        <text x="506" y="126" fill="var(--ink)">{labels.st3}</text>
+        <text class="tp-note tp-note-3" x="506" y="162" font-size="10.5" fill="var(--muted)">{labels.note3}</text>
+      </g>
+      <g class="tp-st tp-st-4">
+        <rect x="598" y="98" width="112" height="46" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" />
+        <rect class="tp-lit" x="598" y="98" width="112" height="46" rx="10" fill="#14b8a6" opacity="0.16" />
+        <text x="654" y="126" fill="var(--ink)">{labels.st4}</text>
+        <text class="tp-note tp-note-4" x="654" y="162" font-size="10.5" fill="var(--muted)">{labels.note4}</text>
       </g>
     </g>
 
-    <!-- divider: information above, money below -->
-    <line x1="40" y1="278" x2="680" y2="278" stroke="#f5a524" stroke-width="2" />
+    <!-- outbound message chip -->
+    <g class="tp-msg">
+      <rect x="-21" y="-9" width="42" height="18" rx="4" fill="#14b8a6" stroke="var(--ink)" stroke-width="1.5" />
+      <path d="M-21 -9 L0 1 L21 -9" fill="none" stroke="#ffffff" stroke-width="1.5" />
+    </g>
 
-    <!-- vault + coins: deliberately static -->
+    <!-- approved tag on the return rail -->
+    <g class="tp-approve" font-size="10.5" font-weight="700" text-anchor="middle">
+      <rect x="-38" y="-11" width="76" height="22" rx="11" fill="#f5a524" stroke="var(--ink)" stroke-width="1.5" />
+      <text y="4" fill="#3a2a05">{labels.approved}</text>
+    </g>
+
+    <!-- divider -->
+    <line x1="40" y1="266" x2="680" y2="266" stroke="#f5a524" stroke-width="2" />
+    <text x="40" y="258" font-size="12" font-weight="700" fill="#14b8a6">{labels.infoFlow}</text>
+    <text x="680" y="258" font-size="12" font-weight="700" text-anchor="end" fill="#f5a524">{labels.moneyFlow}</text>
+
+    <!-- frozen zone: vault + coins + zero counter -->
     <g>
-      <rect x="300" y="298" width="120" height="86" rx="10" fill="none" stroke="var(--ink)" stroke-width="3" />
-      <circle cx="360" cy="341" r="26" fill="none" stroke="#f5a524" stroke-width="4" />
-      <line x1="360" y1="321" x2="360" y2="361" stroke="#f5a524" stroke-width="3" />
-      <line x1="340" y1="341" x2="380" y2="341" stroke="#f5a524" stroke-width="3" />
+      <rect x="300" y="306" width="120" height="92" rx="10" fill="none" stroke="var(--ink)" stroke-width="3" />
+      <circle cx="360" cy="352" r="27" fill="none" stroke="#f5a524" stroke-width="4" />
+      <line x1="360" y1="331" x2="360" y2="373" stroke="#f5a524" stroke-width="3" />
+      <line x1="339" y1="352" x2="381" y2="352" stroke="#f5a524" stroke-width="3" />
       <g fill="#f5a524">
-        <ellipse cx="250" cy="376" rx="20" ry="7" /><ellipse cx="250" cy="366" rx="20" ry="7" /><ellipse cx="250" cy="356" rx="20" ry="7" />
-        <ellipse cx="470" cy="376" rx="20" ry="7" /><ellipse cx="470" cy="366" rx="20" ry="7" />
+        <ellipse cx="228" cy="398" rx="20" ry="7" /><ellipse cx="228" cy="388" rx="20" ry="7" /><ellipse cx="228" cy="378" rx="20" ry="7" />
+        <ellipse cx="492" cy="398" rx="20" ry="7" /><ellipse cx="492" cy="388" rx="20" ry="7" />
+      </g>
+      <g class="tp-zero">
+        <rect x="540" y="330" width="118" height="30" rx="15" fill="none" stroke="#d1495b" stroke-width="2" />
+        <text x="599" y="350" font-size="12.5" font-weight="700" text-anchor="middle" fill="#d1495b">{labels.moved}</text>
       </g>
     </g>
   </svg>
 </AnimatedScene>
 
 <style is:global>
-  .tp-ripple {
-    transform-origin: 110px 130px;
-    opacity: 0;
-  }
-  .scene.is-live .tp-ripple {
-    animation: tp-ripple 1.1s ease-out 0.1s 2 both;
-  }
-  .scene.is-live .tp-ripple-2 {
-    animation-delay: 0.45s;
-  }
+  .tp-ripple { transform-origin: 79px 194px; opacity: 0; }
+  .scene.is-live .tp-ripple { animation: tp-ripple 1s ease-out 0.1s 2 both; }
+  .scene.is-live .tp-ripple-2 { animation-delay: 0.4s; }
   @keyframes tp-ripple {
-    0% { transform: scale(0.4); opacity: 0.9; }
-    100% { transform: scale(2.4); opacity: 0; }
+    0% { transform: scale(0.35); opacity: 0.9; }
+    100% { transform: scale(2.2); opacity: 0; }
   }
 
-  .tp-trail {
-    stroke-dashoffset: 0;
-  }
-  .scene.is-live .tp-trail {
-    animation: tp-dash 1.5s linear 0.2s 2 both;
-  }
-  .scene.is-live .tp-trail-2 { animation-delay: 0.4s; }
-  .scene.is-live .tp-trail-3 { animation-delay: 0.6s; }
-  @keyframes tp-dash {
-    from { stroke-dashoffset: 96; }
-    to { stroke-dashoffset: 0; }
-  }
-
-  .tp-packet {
-    offset-rotate: 0deg;
+  /* outbound message chip */
+  .tp-msg {
+    transform: translate(676px, 84px);
     opacity: 0;
+    offset-rotate: 0deg;
   }
-  .tp-packet-1 { offset-path: path("M150 110 C 300 40, 430 40, 560 62"); }
-  .tp-packet-2 { offset-path: path("M150 125 C 320 120, 440 130, 596 140"); }
-  .tp-packet-3 { offset-path: path("M150 140 C 300 210, 430 215, 560 218"); }
-  .scene.is-live .tp-packet-1 { animation: tp-run 1.5s ease-in 0.2s 2 both; }
-  .scene.is-live .tp-packet-2 { animation: tp-run 1.5s ease-in 0.4s 2 both; }
-  .scene.is-live .tp-packet-3 { animation: tp-run 1.5s ease-in 0.6s 2 both; }
+  .scene.is-live .tp-msg { animation: tp-run 1.9s ease-in-out 0.2s 1 both; }
   @keyframes tp-run {
-    0% { offset-distance: 0%; opacity: 0; }
-    8% { opacity: 1; }
+    0% { transform: translate(122px, 84px); opacity: 0; }
+    6% { opacity: 1; }
     92% { opacity: 1; }
-    100% { offset-distance: 100%; opacity: 0; }
+    100% { transform: translate(676px, 84px); opacity: 0; }
   }
 
-  .tp-bank {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  .scene.is-live .tp-bank-1 { animation: tp-glow 0.6s ease-out 1.6s 1 both; }
-  .scene.is-live .tp-bank-2 { animation: tp-glow 0.6s ease-out 1.8s 1 both; }
-  .scene.is-live .tp-bank-3 { animation: tp-glow 0.6s ease-out 2.0s 1 both; }
-  @keyframes tp-glow {
+  /* station light-up + notes (base = final, animation reveals them in order) */
+  @keyframes tp-lit { from { opacity: 0; } to { opacity: 0.16; } }
+  @keyframes tp-keep { from { opacity: 0; } to { opacity: 1; } }
+  .scene.is-live .tp-st-1 .tp-lit { animation: tp-lit 0.3s ease-out 0.55s 1 both; }
+  .scene.is-live .tp-st-2 .tp-lit { animation: tp-lit 0.3s ease-out 0.95s 1 both; }
+  .scene.is-live .tp-st-3 .tp-lit { animation: tp-lit 0.3s ease-out 1.35s 1 both; }
+  .scene.is-live .tp-st-4 .tp-lit { animation: tp-lit 0.3s ease-out 1.75s 1 both; }
+  .scene.is-live .tp-note-1 { animation: tp-keep 0.35s ease-out 0.6s 1 both; }
+  .scene.is-live .tp-note-2 { animation: tp-keep 0.35s ease-out 1.0s 1 both; }
+  .scene.is-live .tp-note-3 { animation: tp-keep 0.35s ease-out 1.4s 1 both; }
+  .scene.is-live .tp-note-4 { animation: tp-keep 0.35s ease-out 1.8s 1 both; }
+  .scene.is-live .tp-st-1 { animation: tp-pop 0.35s ease-out 0.55s 1 both; transform-box: fill-box; transform-origin: center; }
+  .scene.is-live .tp-st-2 { animation: tp-pop 0.35s ease-out 0.95s 1 both; transform-box: fill-box; transform-origin: center; }
+  .scene.is-live .tp-st-3 { animation: tp-pop 0.35s ease-out 1.35s 1 both; transform-box: fill-box; transform-origin: center; }
+  .scene.is-live .tp-st-4 { animation: tp-pop 0.35s ease-out 1.75s 1 both; transform-box: fill-box; transform-origin: center; }
+  @keyframes tp-pop {
     0% { transform: scale(1); }
-    40% { transform: scale(1.12); }
+    45% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+
+  /* live timer: base shows the final tick, animation replays the sequence */
+  .tp-c1, .tp-c2, .tp-c3, .tp-c4 { opacity: 0; }
+  .tp-c5 { opacity: 1; }
+  .scene.is-live .tp-c1 { animation: tp-sw1 1.9s linear 0.2s 1 both; }
+  .scene.is-live .tp-c2 { animation: tp-sw2 1.9s linear 0.2s 1 both; }
+  .scene.is-live .tp-c3 { animation: tp-sw3 1.9s linear 0.2s 1 both; }
+  .scene.is-live .tp-c4 { animation: tp-sw4 1.9s linear 0.2s 1 both; }
+  .scene.is-live .tp-c5 { animation: tp-sw5 1.9s linear 0.2s 1 both; }
+  @keyframes tp-sw1 { 0%, 18% { opacity: 1; } 19%, 100% { opacity: 0; } }
+  @keyframes tp-sw2 { 0%, 18% { opacity: 0; } 19%, 39% { opacity: 1; } 40%, 100% { opacity: 0; } }
+  @keyframes tp-sw3 { 0%, 39% { opacity: 0; } 40%, 59% { opacity: 1; } 60%, 100% { opacity: 0; } }
+  @keyframes tp-sw4 { 0%, 59% { opacity: 0; } 60%, 79% { opacity: 1; } 80%, 100% { opacity: 0; } }
+  @keyframes tp-sw5 { 0%, 79% { opacity: 0; } 80%, 100% { opacity: 1; } }
+
+  /* rails draw in */
+  .tp-rail-out { stroke-dashoffset: 0; }
+  .scene.is-live .tp-rail-out { animation: tp-dash 1.9s linear 0.2s 1 both; }
+  .scene.is-live .tp-rail-back { animation: tp-dash 1.3s linear 2.2s 1 both; }
+  @keyframes tp-dash { from { stroke-dashoffset: 120; } to { stroke-dashoffset: 0; } }
+  .tp-rail-back { stroke-dashoffset: 0; }
+
+  /* approved tag rides the return rail */
+  .tp-approve { transform: translate(122px, 176px); opacity: 0; }
+  .scene.is-live .tp-approve { animation: tp-back 1.3s ease-in-out 2.2s 1 both; }
+  @keyframes tp-back {
+    0% { transform: translate(676px, 176px); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translate(140px, 176px); opacity: 0; }
+  }
+
+  /* success toast */
+  .tp-toast { transform-box: fill-box; transform-origin: left center; }
+  .scene.is-live .tp-toast { animation: tp-toast 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) 3.5s 1 both; }
+  @keyframes tp-toast {
+    0% { opacity: 0; transform: scale(0.6) translateX(-8px); }
+    100% { opacity: 1; transform: scale(1) translateX(0); }
+  }
+
+  /* zero-moved chip blinks once when the toast lands */
+  .tp-zero { transform-box: fill-box; transform-origin: center; }
+  .scene.is-live .tp-zero { animation: tp-zero 0.7s ease-out 3.7s 2 both; }
+  @keyframes tp-zero {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.08); }
     100% { transform: scale(1); }
   }
 </style>
