@@ -20,6 +20,7 @@ export interface UIStrings {
     previousPost: string;
     nextPost: string;
     readingTime: string;
+    toc: string;
   };
   pagination: {
     prev: string;

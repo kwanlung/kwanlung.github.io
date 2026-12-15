@@ -2,6 +2,7 @@
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import PostLayout from "@/layouts/PostLayout.astro";
+import TableOfContents from "@/components/TableOfContents.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Datetime from "@/components/Datetime.astro";
@@ -101,7 +102,7 @@ const {
   hideEditPost,
 } = post.data;
 
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 
 let ogImageUrl: string | undefined;
 
@@ -139,11 +140,12 @@ const ogImage = ogImageUrl
 
   <BackButton />
 
-  <main
-    id="main-content"
-    class:list={["app-layout", { "mt-8": !config.features.showBackButton }]}
-    data-pagefind-body
-  >
+  <div class="post-shell">
+    <main
+      id="main-content"
+      class:list={["app-layout", { "mt-8": !config.features.showBackButton }]}
+      data-pagefind-body
+    >
     <h1
       style={{ viewTransitionName: toTransitionName(post.id) }}
       class="text-accent inline-block text-2xl font-bold sm:text-3xl"
@@ -194,7 +196,13 @@ const ogImage = ogImageUrl
     <hr class="my-8 border-dashed" />
 
     <AdjacentPostNav {prevPost} {nextPost} />
-  </main>
+    </main>
+
+    <aside class="post-toc-rail">
+      <TableOfContents {headings} title={t.post.toc} />
+    </aside>
+  </div>
+
   <Footer />
 </PostLayout>
 

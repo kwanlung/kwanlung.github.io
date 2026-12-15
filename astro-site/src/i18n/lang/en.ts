@@ -22,6 +22,7 @@ export default {
     previousPost: "Previous Post",
     nextPost: "Next Post",
     readingTime: "{{minutes}} min read",
+    toc: "On this page",
   },
   pagination: {
     prev: "Prev",

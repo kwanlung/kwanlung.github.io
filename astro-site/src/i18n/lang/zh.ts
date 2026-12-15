@@ -22,6 +22,7 @@ export default {
     previousPost: "上一篇",
     nextPost: "下一篇",
     readingTime: "阅读时长约 {{minutes}} 分钟",
+    toc: "本篇目录",
   },
   pagination: {
     prev: "上一页",
