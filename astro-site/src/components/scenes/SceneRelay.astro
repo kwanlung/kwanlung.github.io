@@ -1,0 +1,127 @@
+---
+// Scene 2: the four-party relay. One envelope (the payment message) travels
+// shopper -> merchant -> acquirer -> scheme -> issuer and back; each receiver
+// pulses on arrival. The scheme referees with the rulebook.
+import AnimatedScene from "./AnimatedScene.astro";
+type Props = {
+  caption: string;
+  replayLabel?: string;
+  labels: { shopper: string; merchant: string; acquirer: string; issuer: string; scheme: string };
+};
+const { caption, replayLabel, labels } = Astro.props;
+---
+
+<AnimatedScene caption={caption} replayLabel={replayLabel}>
+  <svg viewBox="0 0 720 380" role="img" aria-label={caption}>
+    <g stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.7" fill="none">
+      <line x1="100" y1="80" x2="620" y2="80" />
+      <line x1="620" y1="80" x2="620" y2="290" />
+      <line x1="620" y1="290" x2="360" y2="185" />
+      <line x1="360" y1="185" x2="100" y2="290" />
+      <line x1="100" y1="290" x2="100" y2="80" />
+    </g>
+
+    <!-- arrival pulses -->
+    <g fill="none" stroke="#f5a524" stroke-width="3">
+      <circle class="rl-pulse rl-p-merchant" cx="620" cy="80" r="36" />
+      <circle class="rl-pulse rl-p-acquirer" cx="620" cy="290" r="36" />
+      <circle class="rl-pulse rl-p-scheme" cx="360" cy="185" r="40" />
+      <circle class="rl-pulse rl-p-issuer" cx="100" cy="290" r="36" />
+      <circle class="rl-pulse rl-p-shopper" cx="100" cy="80" r="36" />
+    </g>
+
+    <!-- shopper -->
+    <g stroke="var(--ink)" stroke-width="2.5" fill="var(--paper)">
+      <circle cx="100" cy="66" r="12" />
+      <path d="M82 96 q18 -22 36 0" fill="none" />
+      <rect x="112" y="70" width="20" height="13" rx="2" fill="#14b8a6" stroke="none" />
+    </g>
+    <!-- merchant -->
+    <g stroke="var(--ink)" stroke-width="2.5" fill="var(--paper)">
+      <rect x="596" y="70" width="48" height="30" />
+      <path d="M592 70 l8 -14 h40 l8 14 z" fill="#f4795b" stroke="none" />
+    </g>
+    <!-- acquirer -->
+    <g stroke="var(--ink)" stroke-width="2.5" fill="var(--paper)">
+      <path d="M596 272 l24 -16 l24 16 z" fill="#f5a524" stroke="none" />
+      <rect x="600" y="272" width="40" height="30" />
+      <line x1="610" y1="277" x2="610" y2="297" /><line x1="620" y1="277" x2="620" y2="297" /><line x1="630" y1="277" x2="630" y2="297" />
+    </g>
+    <!-- issuer -->
+    <g stroke="var(--ink)" stroke-width="2.5" fill="var(--paper)">
+      <path d="M76 272 l24 -16 l24 16 z" fill="#f5a524" stroke="none" />
+      <rect x="80" y="272" width="40" height="30" />
+      <line x1="90" y1="277" x2="90" y2="297" /><line x1="100" y1="277" x2="100" y2="297" /><line x1="110" y1="277" x2="110" y2="297" />
+    </g>
+    <!-- scheme referee -->
+    <g stroke="var(--ink)" stroke-width="2.5" fill="var(--paper)">
+      <circle cx="360" cy="185" r="26" fill="#14b8a6" stroke="none" opacity="0.9" />
+      <rect x="384" y="170" width="16" height="22" rx="2" fill="var(--paper)" />
+      <g class="rl-flag">
+        <line x1="336" y1="160" x2="336" y2="182" />
+        <path d="M336 160 l-18 5 l18 5 z" fill="#f5a524" stroke="none" />
+      </g>
+    </g>
+
+    <!-- the envelope -->
+    <g class="rl-envelope">
+      <rect x="-15" y="-11" width="30" height="22" rx="3" fill="#f5a524" stroke="var(--ink)" stroke-width="2" />
+      <path d="M-15 -11 L0 2 L15 -11" fill="none" stroke="var(--ink)" stroke-width="2" />
+    </g>
+
+    <g class="rl-labels" fill="var(--muted)" font-size="14" text-anchor="middle">
+      <text x="100" y="128">{labels.shopper}</text>
+      <text x="620" y="128">{labels.merchant}</text>
+      <text x="620" y="330">{labels.acquirer}</text>
+      <text x="100" y="330">{labels.issuer}</text>
+      <text x="360" y="238">{labels.scheme}</text>
+    </g>
+  </svg>
+</AnimatedScene>
+
+<style is:global>
+  .rl-envelope {
+    transform: translate(100px, 80px);
+  }
+  .scene.is-live .rl-envelope {
+    animation: rl-route 6.4s linear 0.3s 1 both;
+  }
+  @keyframes rl-route {
+    0% { transform: translate(100px, 80px); }
+    12.5% { transform: translate(620px, 80px); }
+    25% { transform: translate(620px, 290px); }
+    37.5% { transform: translate(360px, 185px); }
+    50% { transform: translate(100px, 290px); }
+    62.5% { transform: translate(360px, 185px); }
+    75% { transform: translate(620px, 290px); }
+    87.5% { transform: translate(620px, 80px); }
+    100% { transform: translate(100px, 80px); }
+  }
+
+  .rl-pulse {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .scene.is-live .rl-p-merchant { animation: rl-pulse 0.55s ease-out 1.1s 2 both; }
+  .scene.is-live .rl-p-acquirer { animation: rl-pulse 0.55s ease-out 1.9s 2 both; }
+  .scene.is-live .rl-p-scheme { animation: rl-pulse 0.55s ease-out 2.7s 2 both; }
+  .scene.is-live .rl-p-issuer { animation: rl-pulse 0.55s ease-out 3.5s 1 both; }
+  .scene.is-live .rl-p-shopper { animation: rl-pulse 0.55s ease-out 6.7s 1 both; }
+  @keyframes rl-pulse {
+    0% { opacity: 0.9; transform: scale(0.7); }
+    100% { opacity: 0; transform: scale(1.25); }
+  }
+
+  .rl-flag {
+    transform-box: fill-box;
+    transform-origin: right center;
+  }
+  .scene.is-live .rl-flag {
+    animation: rl-wave 1.6s ease-in-out 0.3s 4 both;
+  }
+  @keyframes rl-wave {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-14deg); }
+  }
+</style>

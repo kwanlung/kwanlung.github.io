@@ -1,0 +1,101 @@
+---
+// Scene 3: one coin's cross-border journey. The coin travels the winding road,
+// changes tint at each exchange booth, and ledger checkpoints stamp its passage.
+import AnimatedScene from "./AnimatedScene.astro";
+type Props = { caption: string; replayLabel?: string };
+const { caption, replayLabel } = Astro.props;
+---
+
+<AnimatedScene caption={caption} replayLabel={replayLabel}>
+  <svg viewBox="0 0 720 360" role="img" aria-label={caption}>
+    <!-- landmasses -->
+    <path d="M20 250 C 60 150, 150 120, 210 160 C 250 190, 240 260, 190 300 C 120 340, 40 320, 20 250 Z" fill="var(--paper)" stroke="var(--muted)" stroke-width="1.5" />
+    <path d="M500 260 C 540 170, 640 150, 690 200 C 715 230, 700 300, 640 320 C 570 340, 510 320, 500 260 Z" fill="var(--paper)" stroke="var(--muted)" stroke-width="1.5" />
+    <path d="M300 300 C 340 250, 420 250, 450 290 C 470 320, 430 345, 370 345 C 320 345, 290 330, 300 300 Z" fill="var(--paper)" stroke="var(--muted)" stroke-width="1.5" opacity="0.8" />
+
+    <!-- the road -->
+    <path id="cj-road" d="M70 230 C 170 120, 260 300, 360 190 C 440 105, 560 130, 650 230" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 8" />
+
+    <!-- exchange booths -->
+    <g stroke="var(--ink)" stroke-width="2.5" fill="var(--paper)">
+      <g class="cj-booth cj-booth-1">
+        <rect x="288" y="132" width="40" height="30" />
+        <path d="M284 132 l24 -14 l24 14 z" fill="#14b8a6" stroke="none" />
+        <line x1="298" y1="142" x2="318" y2="142" stroke="#14b8a6" />
+        <line x1="298" y1="150" x2="318" y2="150" stroke="#14b8a6" />
+      </g>
+      <g class="cj-booth cj-booth-2">
+        <rect x="452" y="112" width="40" height="30" />
+        <path d="M448 112 l24 -14 l24 14 z" fill="#14b8a6" stroke="none" />
+        <line x1="462" y1="122" x2="482" y2="122" stroke="#14b8a6" />
+        <line x1="462" y1="130" x2="482" y2="130" stroke="#14b8a6" />
+      </g>
+    </g>
+
+    <!-- checkpoint stamps -->
+    <g fill="none" stroke="#14b8a6" stroke-width="2.5">
+      <g class="cj-stamp cj-stamp-1"><circle cx="180" cy="196" r="14" /><path d="M173 196 l5 5 l10 -10" /></g>
+      <g class="cj-stamp cj-stamp-2"><circle cx="360" cy="190" r="14" /><path d="M353 190 l5 5 l10 -10" /></g>
+      <g class="cj-stamp cj-stamp-3"><circle cx="560" cy="160" r="14" /><path d="M553 160 l5 5 l10 -10" /></g>
+    </g>
+
+    <!-- the coin -->
+    <g class="cj-coin">
+      <circle r="13" fill="#4f7cd1" stroke="var(--ink)" stroke-width="2" class="cj-coin-face" />
+      <circle r="6" fill="none" stroke="var(--paper)" stroke-width="2" />
+    </g>
+  </svg>
+</AnimatedScene>
+
+<style is:global>
+  .cj-coin {
+    offset-path: path("M70 230 C 170 120, 260 300, 360 190 C 440 105, 560 130, 650 230");
+    offset-rotate: 0deg;
+    offset-distance: 100%;
+  }
+  .scene.is-live .cj-coin {
+    animation: cj-run 5.2s ease-in-out 0.3s 1 both;
+  }
+  @keyframes cj-run {
+    from { offset-distance: 0%; }
+    to { offset-distance: 100%; }
+  }
+
+  .cj-coin-face {
+    fill: #f5a524;
+  }
+  .scene.is-live .cj-coin-face {
+    animation: cj-tint 5.2s steps(1, end) 0.3s 1 both;
+  }
+  @keyframes cj-tint {
+    0% { fill: #4f7cd1; }
+    42% { fill: #3f9d6b; }
+    74% { fill: #f5a524; }
+    100% { fill: #f5a524; }
+  }
+
+  .cj-booth {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .scene.is-live .cj-booth-1 { animation: cj-booth 0.5s ease-out 2.4s 1 both; }
+  .scene.is-live .cj-booth-2 { animation: cj-booth 0.5s ease-out 4.0s 1 both; }
+  @keyframes cj-booth {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+
+  .cj-stamp {
+    opacity: 1;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .scene.is-live .cj-stamp-1 { animation: cj-stamp 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) 1.5s 1 both; }
+  .scene.is-live .cj-stamp-2 { animation: cj-stamp 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) 3.0s 1 both; }
+  .scene.is-live .cj-stamp-3 { animation: cj-stamp 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) 4.6s 1 both; }
+  @keyframes cj-stamp {
+    0% { opacity: 0; transform: scale(2.1); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+</style>
