@@ -12,6 +12,11 @@ lang: en
 translationKey: after-you-tap-pay
 ---
 
+import SceneTapPay from "@/components/scenes/SceneTapPay.astro";
+import SceneRelay from "@/components/scenes/SceneRelay.astro";
+import SceneJourney from "@/components/scenes/SceneJourney.astro";
+import SceneLedgers from "@/components/scenes/SceneLedgers.astro";
+
 > **Who this is for**: engineers who want to understand the payments industry, and anyone about to follow this series.
 >
 > **What you'll get**: the difference between acquiring and payment; why "Payment successful" is a promise, not a receipt; the full journey of a cross-border payment from authorization to settlement; and why this series starts with Java fundamentals.
@@ -68,7 +73,11 @@ flowchart TD
 
 Each party has a job: the **issuer** stands behind the user — it owns the account, controls the credit limit, and decides whether to approve the transaction. The **acquirer** stands behind the merchant — it sends the transaction out and brings the money back. The **card scheme** never touches the money; it sets the rules and routes messages so that banks who have never met can speak the same language. Merchants and users usually don't deal with banks directly — they face their acquirer and issuer, or a payment service provider (PSP) that wraps these roles.
 
-![The four-party model as a relay race: the payment message passes between cardholder, merchant, issuer and acquirer, while the card scheme referees with the rulebook](/images/payment-prelude/four-party-relay.webp)
+<SceneRelay
+  caption="The four-party model as a relay race: the payment message passes between cardholder, merchant, issuer and acquirer, while the card scheme referees with the rulebook"
+  replayLabel="Replay"
+  labels={{ shopper: "Cardholder", merchant: "Merchant", acquirer: "Acquirer", issuer: "Issuer", scheme: "Card scheme" }}
+/>
 
 Keep this division in mind; every concept that follows hangs off it.
 
@@ -80,7 +89,10 @@ Back to the opening question: when the page says "Payment successful," where is 
 
 Answer: **nowhere yet.** What completed in those two seconds was an *authorization* — the information flow made a round trip; the money flow didn't move an inch:
 
-![The instant of tapping Pay: above the line, light trails of information race toward the banks; below it, the vault and coins stay perfectly still — information flow first, money flow later](/images/payment-prelude/tap-pay-promise.webp)
+<SceneTapPay
+  caption="The instant of tapping Pay: above the line, light trails of information race toward the banks; below it, the vault and coins stay perfectly still — information flow first, money flow later"
+  replayLabel="Replay"
+/>
 
 ```mermaid
 sequenceDiagram
@@ -125,7 +137,10 @@ Section 3 showed that the two are separated in time. But separation doesn't mean
 
 **First: double-entry bookkeeping.** Every movement of funds writes at least two entries of equal amount and opposite direction — every debit has a credit. Why not a single record? Because a lone record can be lost or wrong and you'd never know; two mutually-checking entries expose any missing or unequal side immediately. This is also why payment systems are full of internal "transit accounts" and "pending-settlement accounts": before money truly leaves the bank, it travels through an internal account system, leaving a paired entry at every hop. The internal ledger is a slow-motion replay of the money flow — every step traceable.
 
-![Double-entry as a balance scale: debit on the left pan, credit on the right, every entry mirrored by an equal one; the vault below stays still while the books record everything](/images/payment-prelude/two-ledgers.webp)
+<SceneLedgers
+  caption="Double-entry as a balance scale: debit on the left pan, credit on the right, every entry mirrored by an equal one; the vault below stays still while the books record everything"
+  replayLabel="Replay"
+/>
 
 **Second: reconciliation.** Every day, our books are compared line by line against the banks' and channels' books: information flow against money flow, internal ledger against external ledger, cross-checked in four directions. Reconciliation is the **last line of defense** of the whole pipeline — every silent error upstream, however deeply hidden, eventually surfaces here. That's why I said in section 1 that every step of every cent must leave a trace: without traces, there is nothing to reconcile.
 
@@ -144,7 +159,10 @@ This money passes **four currency checkpoints**:
 | Clearing currency (between institutions) | USD | Clearing network |
 | Settlement currency (merchant receives) | SGD | Merchant contract |
 
-![One coin's cross-border journey: leaving Europe, passing two exchange booths and stamped ledger checkpoints, its tint shifting with each currency, finally arriving in Southeast Asia](/images/payment-prelude/cross-border-journey.webp)
+<SceneJourney
+  caption="One coin's cross-border journey: leaving Europe, passing two exchange booths and stamped ledger checkpoints, its tint shifting with each currency, finally arriving in Southeast Asia"
+  replayLabel="Replay"
+/>
 
 The journey goes like this: at authorization the buyer gets a **locked price** — she sees a definite euro amount, and from that moment the FX risk sits on the platform side. After capture, euros enter the acquiring side. Inter-institution clearing runs in US dollars — why the detour? Because many local currencies are restricted from leaving their country (the industry calls them NDF, non-deliverable currencies), so the most liquid currency, USD, serves as the bridge. Before settlement, the funds convert back to Singapore dollars and land in the merchant's account.
 
