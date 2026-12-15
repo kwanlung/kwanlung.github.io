@@ -1,0 +1,117 @@
+---
+// Wrapper for hand-animated SVG scenes. Server-renders the SVG (slot) in its
+// FINAL state so no-JS / reduced-motion readers see a complete static figure.
+// IntersectionObserver adds .is-live to play the motion once; a replay button
+// restarts it. All motion is CSS keyframes gated on .is-live.
+type Props = {
+  caption: string;
+  replayLabel?: string;
+};
+const { caption, replayLabel = "Replay" } = Astro.props;
+---
+
+<figure class="scene">
+  <div class="scene-stage">
+    <slot />
+  </div>
+  <figcaption>
+    <span>{caption}</span>
+    <button type="button" class="scene-replay" aria-label={replayLabel}>
+      {replayLabel}
+    </button>
+  </figcaption>
+</figure>
+
+<script>
+  const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function initScenes() {
+    const scenes = document.querySelectorAll<HTMLElement>(".scene");
+    if (scenes.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && !REDUCED.matches) {
+            entry.target.classList.add("is-live");
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.35 }
+    );
+
+    scenes.forEach(scene => {
+      observer.observe(scene);
+      scene.querySelector(".scene-replay")?.addEventListener("click", () => {
+        if (REDUCED.matches) return;
+        scene.classList.remove("is-live");
+        void scene.offsetWidth;
+        scene.classList.add("is-live");
+      });
+    });
+  }
+
+  initScenes();
+  document.addEventListener("astro:after-swap", initScenes);
+</script>
+
+<style is:global>
+  .scene {
+    --ink: #0f2a43;
+    --muted: #5b7083;
+    --paper: #faf6ee;
+    margin: 2rem 0;
+  }
+
+  .dark .scene {
+    --ink: #dfe9f3;
+    --muted: #9fb3c8;
+    --paper: #16283a;
+  }
+
+  .scene-stage {
+    border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--paper) 55%, transparent);
+    padding: 0.75rem;
+    overflow: hidden;
+  }
+
+  .scene-stage svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .scene figcaption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .scene-replay {
+    flex: none;
+    border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.75rem;
+    padding: 0.15rem 0.7rem;
+    cursor: pointer;
+  }
+
+  .scene-replay:hover {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene-replay {
+      display: none;
+    }
+  }
+</style>

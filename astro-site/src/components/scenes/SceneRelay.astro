@@ -1,0 +1,209 @@
+---
+// Scene 2 v2: the four-party relay with narration. The envelope (with an
+// amount tag) travels the 8-hop round trip; numbered badges pop in at each
+// arrival, request hops are teal and response hops amber, every node carries
+// a one-line role subtitle, and the result lands at the cardholder.
+import AnimatedScene from "./AnimatedScene.astro";
+type Props = {
+  caption: string;
+  replayLabel?: string;
+  labels: {
+    shopper: string; merchant: string; acquirer: string; issuer: string; scheme: string;
+    shopperSub: string; merchantSub: string; acquirerSub: string; issuerSub: string; schemeSub: string;
+    amount: string; approved: string;
+  };
+};
+const { caption, replayLabel, labels } = Astro.props;
+---
+
+<AnimatedScene caption={caption} replayLabel={replayLabel}>
+  <svg viewBox="0 0 720 400" role="img" aria-label={caption}>
+    <g stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.7" fill="none">
+      <line class="rl-seg rl-seg-1" x1="100" y1="80" x2="620" y2="80" />
+      <line class="rl-seg rl-seg-2" x1="620" y1="80" x2="620" y2="290" />
+      <line class="rl-seg rl-seg-3" x1="620" y1="290" x2="360" y2="185" />
+      <line class="rl-seg rl-seg-4" x1="360" y1="185" x2="100" y2="290" />
+      <line class="rl-seg rl-seg-5" x1="100" y1="290" x2="360" y2="185" stroke="#f5a524" />
+      <line class="rl-seg rl-seg-6" x1="360" y1="185" x2="620" y2="290" stroke="#f5a524" />
+      <line class="rl-seg rl-seg-7" x1="620" y1="290" x2="620" y2="80" stroke="#f5a524" />
+      <line class="rl-seg rl-seg-8" x1="620" y1="80" x2="100" y2="80" stroke="#f5a524" />
+    </g>
+
+    <!-- arrival pulses -->
+    <g fill="none" stroke="#f5a524" stroke-width="3">
+      <circle class="rl-pulse rl-p-merchant" cx="620" cy="80" r="36" />
+      <circle class="rl-pulse rl-p-acquirer" cx="620" cy="290" r="36" />
+      <circle class="rl-pulse rl-p-scheme" cx="360" cy="185" r="40" />
+      <circle class="rl-pulse rl-p-issuer" cx="100" cy="290" r="36" />
+      <circle class="rl-pulse rl-p-shopper" cx="100" cy="80" r="36" stroke="#3f9d6b" />
+    </g>
+
+    <!-- hop badges -->
+    <g font-size="11" font-weight="700" text-anchor="middle">
+      <g class="rl-badge rl-b1"><circle cx="560" cy="52" r="11" fill="#14b8a6" /><text x="560" y="56" fill="#fff">1</text></g>
+      <g class="rl-badge rl-b2"><circle cx="668" cy="180" r="11" fill="#14b8a6" /><text x="668" y="184" fill="#fff">2</text></g>
+      <g class="rl-badge rl-b3"><circle cx="492" cy="252" r="11" fill="#14b8a6" /><text x="492" y="256" fill="#fff">3</text></g>
+      <g class="rl-badge rl-b4"><circle cx="170" cy="252" r="11" fill="#14b8a6" /><text x="170" y="256" fill="#fff">4</text></g>
+      <g class="rl-badge rl-b5"><circle cx="228" cy="252" r="11" fill="#f5a524" /><text x="228" y="256" fill="#3a2a05">5</text></g>
+      <g class="rl-badge rl-b6"><circle cx="548" cy="252" r="11" fill="#f5a524" /><text x="548" y="256" fill="#3a2a05">6</text></g>
+      <g class="rl-badge rl-b7"><circle cx="668" cy="210" r="11" fill="#f5a524" /><text x="668" y="214" fill="#3a2a05">7</text></g>
+      <g class="rl-badge rl-b8"><circle cx="160" cy="52" r="11" fill="#f5a524" /><text x="160" y="56" fill="#3a2a05">8</text></g>
+    </g>
+
+    <!-- shopper -->
+    <g stroke="var(--ink)" stroke-width="2.5" fill="var(--paper)">
+      <circle cx="100" cy="66" r="12" />
+      <path d="M82 96 q18 -22 36 0" fill="none" />
+      <rect x="112" y="70" width="20" height="13" rx="2" fill="#14b8a6" stroke="none" />
+    </g>
+    <!-- merchant -->
+    <g stroke="var(--ink)" stroke-width="2.5" fill="var(--paper)">
+      <rect x="596" y="70" width="48" height="30" />
+      <path d="M592 70 l8 -14 h40 l8 14 z" fill="#f4795b" stroke="none" />
+    </g>
+    <!-- acquirer -->
+    <g stroke="var(--ink)" stroke-width="2.5" fill="var(--paper)">
+      <path d="M596 272 l24 -16 l24 16 z" fill="#f5a524" stroke="none" />
+      <rect x="600" y="272" width="40" height="30" />
+      <line x1="610" y1="277" x2="610" y2="297" /><line x1="620" y1="277" x2="620" y2="297" /><line x1="630" y1="277" x2="630" y2="297" />
+    </g>
+    <!-- issuer -->
+    <g stroke="var(--ink)" stroke-width="2.5" fill="var(--paper)">
+      <path d="M76 272 l24 -16 l24 16 z" fill="#f5a524" stroke="none" />
+      <rect x="80" y="272" width="40" height="30" />
+      <line x1="90" y1="277" x2="90" y2="297" /><line x1="100" y1="277" x2="100" y2="297" /><line x1="110" y1="277" x2="110" y2="297" />
+    </g>
+    <!-- scheme referee -->
+    <g stroke="var(--ink)" stroke-width="2.5" fill="var(--paper)">
+      <circle cx="360" cy="185" r="26" fill="#14b8a6" stroke="none" opacity="0.9" />
+      <rect x="384" y="170" width="16" height="22" rx="2" fill="var(--paper)" />
+      <g class="rl-flag">
+        <line x1="336" y1="160" x2="336" y2="182" />
+        <path d="M336 160 l-18 5 l18 5 z" fill="#f5a524" stroke="none" />
+      </g>
+    </g>
+
+    <!-- the envelope + amount tag; teal going out, amber coming back -->
+    <g class="rl-envelope">
+      <rect class="rl-env-out" x="-15" y="-11" width="30" height="22" rx="3" fill="#14b8a6" stroke="var(--ink)" stroke-width="2" />
+      <rect class="rl-env-back" x="-15" y="-11" width="30" height="22" rx="3" fill="#f5a524" stroke="var(--ink)" stroke-width="2" />
+      <path d="M-15 -11 L0 2 L15 -11" fill="none" stroke="var(--ink)" stroke-width="2" />
+      <g class="rl-tag">
+        <rect x="-30" y="14" width="60" height="17" rx="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5" />
+        <text x="0" y="26" font-size="10.5" font-weight="700" text-anchor="middle" fill="var(--ink)">{labels.amount}</text>
+      </g>
+    </g>
+
+    <!-- issuer decision badge -->
+    <g class="rl-decision">
+      <rect x="44" y="316" width="112" height="22" rx="11" fill="#3f9d6b" />
+      <path d="M54 327 l4 4 l8 -8" fill="none" stroke="#ffffff" stroke-width="2" />
+      <text x="108" y="331" font-size="10.5" font-weight="700" text-anchor="middle" fill="#ffffff">{labels.approved}</text>
+    </g>
+
+    <g class="rl-labels" fill="var(--muted)" font-size="14" text-anchor="middle">
+      <text x="100" y="124">{labels.shopper}</text>
+      <text class="rl-sub" x="100" y="141">{labels.shopperSub}</text>
+      <text x="620" y="124">{labels.merchant}</text>
+      <text class="rl-sub" x="620" y="141">{labels.merchantSub}</text>
+      <text x="620" y="332">{labels.acquirer}</text>
+      <text class="rl-sub" x="620" y="349">{labels.acquirerSub}</text>
+      <text x="100" y="352">{labels.issuer}</text>
+      <text class="rl-sub" x="100" y="366">{labels.issuerSub}</text>
+      <text x="360" y="240">{labels.scheme}</text>
+      <text class="rl-sub" x="360" y="257">{labels.schemeSub}</text>
+    </g>
+  </svg>
+</AnimatedScene>
+
+<style is:global>
+  .rl-envelope {
+    transform: translate(100px, 80px);
+  }
+  .scene.is-live .rl-envelope {
+    animation: rl-route 6.4s linear 0.3s 1 both;
+  }
+  @keyframes rl-route {
+    0% { transform: translate(100px, 80px); }
+    12.5% { transform: translate(620px, 80px); }
+    25% { transform: translate(620px, 290px); }
+    37.5% { transform: translate(360px, 185px); }
+    50% { transform: translate(100px, 290px); }
+    62.5% { transform: translate(360px, 185px); }
+    75% { transform: translate(620px, 290px); }
+    87.5% { transform: translate(620px, 80px); }
+    100% { transform: translate(100px, 80px); }
+  }
+
+  /* envelope switches request->response colour at the issuer (base = final amber) */
+  .rl-env-back { opacity: 1; }
+  .rl-env-out { opacity: 0; }
+  .scene.is-live .rl-env-out { animation: rl-out 6.4s steps(1, end) 0.3s 1 both; }
+  .scene.is-live .rl-env-back { animation: rl-backc 6.4s steps(1, end) 0.3s 1 both; }
+  @keyframes rl-out { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes rl-backc { 0%, 50% { opacity: 0; } 50.01% { opacity: 1; } }
+  .rl-tag { opacity: 1; }
+  .scene.is-live .rl-tag { animation: rl-keep 0.4s ease-out 0.6s 1 both; }
+  @keyframes rl-keep { from { opacity: 0; } to { opacity: 1; } }
+
+  /* segments draw themselves just before the envelope rides them */
+  .rl-seg { stroke-dashoffset: 0; }
+  .scene.is-live .rl-seg-1 { animation: rl-draw 0.8s linear 0.3s 1 both; }
+  .scene.is-live .rl-seg-2 { animation: rl-draw 0.8s linear 1.1s 1 both; }
+  .scene.is-live .rl-seg-3 { animation: rl-draw 0.8s linear 1.9s 1 both; }
+  .scene.is-live .rl-seg-4 { animation: rl-draw 0.8s linear 2.7s 1 both; }
+  .scene.is-live .rl-seg-5 { animation: rl-draw 0.8s linear 3.5s 1 both; }
+  .scene.is-live .rl-seg-6 { animation: rl-draw 0.8s linear 4.3s 1 both; }
+  .scene.is-live .rl-seg-7 { animation: rl-draw 0.8s linear 5.1s 1 both; }
+  .scene.is-live .rl-seg-8 { animation: rl-draw 0.8s linear 5.9s 1 both; }
+  @keyframes rl-draw { from { stroke-dashoffset: 120; } to { stroke-dashoffset: 0; } }
+
+  /* numbered badges pop in on arrival */
+  .rl-badge { transform-box: fill-box; transform-origin: center; }
+  .scene.is-live .rl-b1 { animation: rl-bpop 0.4s cubic-bezier(0.2, 1.7, 0.4, 1) 1.05s 1 both; }
+  .scene.is-live .rl-b2 { animation: rl-bpop 0.4s cubic-bezier(0.2, 1.7, 0.4, 1) 1.85s 1 both; }
+  .scene.is-live .rl-b3 { animation: rl-bpop 0.4s cubic-bezier(0.2, 1.7, 0.4, 1) 2.65s 1 both; }
+  .scene.is-live .rl-b4 { animation: rl-bpop 0.4s cubic-bezier(0.2, 1.7, 0.4, 1) 3.45s 1 both; }
+  .scene.is-live .rl-b5 { animation: rl-bpop 0.4s cubic-bezier(0.2, 1.7, 0.4, 1) 4.25s 1 both; }
+  .scene.is-live .rl-b6 { animation: rl-bpop 0.4s cubic-bezier(0.2, 1.7, 0.4, 1) 5.05s 1 both; }
+  .scene.is-live .rl-b7 { animation: rl-bpop 0.4s cubic-bezier(0.2, 1.7, 0.4, 1) 5.85s 1 both; }
+  .scene.is-live .rl-b8 { animation: rl-bpop 0.4s cubic-bezier(0.2, 1.7, 0.4, 1) 6.65s 1 both; }
+  @keyframes rl-bpop {
+    0% { opacity: 0; transform: scale(0.3); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .rl-pulse {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .scene.is-live .rl-p-merchant { animation: rl-pulse 0.55s ease-out 1.1s 2 both; }
+  .scene.is-live .rl-p-acquirer { animation: rl-pulse 0.55s ease-out 1.9s 2 both; }
+  .scene.is-live .rl-p-scheme { animation: rl-pulse 0.55s ease-out 2.7s 2 both; }
+  .scene.is-live .rl-p-issuer { animation: rl-pulse 0.55s ease-out 3.5s 1 both; }
+  .scene.is-live .rl-p-shopper { animation: rl-pulse 0.55s ease-out 6.7s 1 both; }
+  @keyframes rl-pulse {
+    0% { opacity: 0.9; transform: scale(0.7); }
+    100% { opacity: 0; transform: scale(1.25); }
+  }
+
+  /* decision badge appears while the issuer holds the amount */
+  .rl-decision { transform-box: fill-box; transform-origin: center; }
+  .scene.is-live .rl-decision { animation: rl-bpop 0.45s cubic-bezier(0.2, 1.7, 0.4, 1) 3.9s 1 both; }
+
+  /* role subtitles */
+  .rl-sub { font-size: 11px; opacity: 0.85; }
+
+  .rl-flag {
+    transform-box: fill-box;
+    transform-origin: right center;
+  }
+  .scene.is-live .rl-flag {
+    animation: rl-wave 1.6s ease-in-out 0.3s 4 both;
+  }
+  @keyframes rl-wave {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-14deg); }
+  }
+</style>

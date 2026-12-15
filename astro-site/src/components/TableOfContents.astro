@@ -1,0 +1,83 @@
+---
+// Right-rail article outline. Rendered from the headings returned by
+// render(post); links jump to the rehype-slug ids that already exist on
+// the article headings. Active section is highlighted client-side.
+type Heading = { depth: number; slug: string; text: string };
+type Props = {
+  headings: Heading[];
+  title: string;
+};
+const { headings, title } = Astro.props;
+const items = headings.filter(h => h.depth >= 2 && h.depth <= 3);
+---
+
+{
+  items.length >= 2 && (
+    <nav class="post-toc" aria-label={title}>
+      <p class="post-toc-title">{title}</p>
+      <ul>
+        {items.map(h => (
+          <li class:list={[`post-toc-d${Math.min(h.depth, 3)}`]}>
+            <a href={`#${h.slug}`} data-toc-link={h.slug}>
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<script>
+  function initToc() {
+    const links = document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]");
+    if (links.length === 0) return;
+
+    const bySlug = new Map<string, HTMLAnchorElement>();
+    links.forEach(a => bySlug.set(a.dataset.tocLink!, a));
+
+    const headings = document.querySelectorAll<HTMLElement>(
+      "#article h2[id], #article h3[id]"
+    );
+    if (headings.length === 0) return;
+
+    let current = "";
+    const setActive = (slug: string) => {
+      if (slug === current) return;
+      current = slug;
+      links.forEach(a => a.classList.remove("is-active"));
+      bySlug.get(slug)?.classList.add("is-active");
+    };
+
+    const visible = new Set<string>();
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(e => {
+          if (e.isIntersecting) visible.add(e.target.id);
+          else visible.delete(e.target.id);
+        });
+        // pick the topmost visible heading, else the last passed one
+        const ordered = [...headings].filter(h => visible.has(h.id));
+        if (ordered.length > 0) setActive(ordered[0].id);
+      },
+      { rootMargin: "-72px 0px -55% 0px" }
+    );
+    headings.forEach(h => observer.observe(h));
+
+    // before any heading enters the band, track the last passed one
+    const passObserver = new IntersectionObserver(
+      entries => {
+        entries.forEach(e => {
+          if (!e.isIntersecting && e.boundingClientRect.top < 0) {
+            setActive(e.target.id);
+          }
+        });
+      },
+      { rootMargin: "-72px 0px 0px 0px" }
+    );
+    headings.forEach(h => passObserver.observe(h));
+  }
+
+  initToc();
+  document.addEventListener("astro:after-swap", initToc);
+</script>
